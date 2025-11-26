@@ -1,0 +1,48 @@
+services:
+  app:
+    build: .
+    container_name: bta_accounts_app
+    volumes:
+      - ./:/var/www/html
+    ports:
+      - "8083:8000"
+    depends_on:
+      - db
+    networks:
+      - bta_accounts_network
+
+  db:
+    image: mysql:8.0
+    container_name: bta_accounts_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: bta_accounts
+      MYSQL_USER: bta_user
+      MYSQL_PASSWORD: 123456
+    ports:
+      - "3310:3306"
+    volumes:
+      - bta_accounts_db_data:/var/lib/mysql
+    networks:
+      - bta_accounts_network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: bta_accounts_phpmyadmin
+    environment:
+      PMA_HOST: db
+      PMA_USER: bta_user
+      PMA_PASSWORD: 123456
+    ports:
+      - "8082:80"
+    depends_on:
+      - db
+    networks:
+      - bta_accounts_network
+
+volumes:
+  bta_accounts_db_data:
+
+networks:
+  bta_accounts_network:
+    driver: bridge
